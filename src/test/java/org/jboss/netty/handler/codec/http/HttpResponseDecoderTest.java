@@ -92,4 +92,17 @@ public class HttpResponseDecoderTest {
 
         assertEquals(ch.poll(), ChannelBuffers.wrappedBuffer("EXTRA".getBytes(CharsetUtil.US_ASCII)));
     }
+
+    @Test
+    public void testWhitespace() {
+        DecoderEmbedder<Object> channel = new DecoderEmbedder<Object>(new HttpResponseDecoder());
+        String requestStr = "HTTP/1.1 200 OK\r\n" +
+                "Transfer-Encoding : chunked\r\n" +
+                "Host: netty.io\n\r\n";
+
+        assertTrue(channel.offer(ChannelBuffers.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));
+        HttpResponse response = (HttpResponse) channel.poll();
+        assertEquals(HttpHeaders.Values.CHUNKED, response.headers().get(HttpHeaders.Names.TRANSFER_ENCODING));
+        assertEquals("netty.io", response.headers().get(HttpHeaders.Names.HOST));
+    }
 }
