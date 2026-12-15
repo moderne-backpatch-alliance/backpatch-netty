@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 3.10.6.Final-backpatch-00001
+baseline: v3.10.6.Final+backpatch.baseline
+fixes:
+  - cve: CVE-2019-16869
+    upstream_fix_url: https://github.com/netty/netty/commit/39cafcb05c99f2aa9fce7e6597664c9ed6a63a95
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2019-16869
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-netty/commit/2910a40
+    basis: adapted
+    artifacts:
+      - io.netty:netty
+    note: New in this release; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00001 (backpatch-netty@2910a40).
+tests:
+  commit: 2910a40150bcdd67782f08f41a47aa0dade450eb
+  command: mvn -B -T1  -Dmaven.test.failure.ignore=true clean test
+  runtime: OpenJDK 1.7.0_352 (Zulu), Apache Maven 3.8.6
+  report: netty-3.10.6.Final-backpatch-00001-tests.zip
+  report_sha256: deb82b1904a3308e34545b029ba15d503c9a4d045784e4b9ef1808cf8e676288
+  result: pass
+  note: 1807 tests at the patch commit, 4 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 7u352 (Central's 3.10.6.Final jar names Build-Jdk 1.7.0_67, class version 49).
