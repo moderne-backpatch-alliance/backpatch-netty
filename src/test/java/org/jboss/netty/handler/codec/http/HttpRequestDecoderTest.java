@@ -39,4 +39,20 @@ public class HttpRequestDecoderTest {
             assertTrue(e.getCause() instanceof IllegalArgumentException);
         }
     }
+
+    @Test
+    public void testHeaderWithNoValueAndMissingColon() {
+        DecoderEmbedder<Object> channel = new DecoderEmbedder<Object>(new HttpRequestDecoder());
+        String requestStr = "GET /some/path HTTP/1.1\r\n" +
+                "Content-Length: 0\r\n" +
+                "Host:\r\n" +
+                "netty.io\r\n\r\n";
+
+        try {
+            channel.offer(ChannelBuffers.copiedBuffer(requestStr, CharsetUtil.US_ASCII));
+            fail(CodecEmbedderException.class.getSimpleName() + " must be raised.");
+        } catch (CodecEmbedderException e) {
+            assertTrue(e.getCause() instanceof IllegalArgumentException);
+        }
+    }
 }
