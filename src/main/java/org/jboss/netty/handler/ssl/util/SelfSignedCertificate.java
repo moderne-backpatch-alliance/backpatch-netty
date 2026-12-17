@@ -21,6 +21,7 @@ import org.jboss.netty.handler.codec.base64.Base64;
 import org.jboss.netty.logging.InternalLogger;
 import org.jboss.netty.logging.InternalLoggerFactory;
 import org.jboss.netty.util.CharsetUtil;
+import org.jboss.netty.util.internal.DetectionUtil;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -152,7 +153,7 @@ public final class SelfSignedCertificate {
                 Base64.encode(ChannelBuffers.wrappedBuffer(key.getEncoded()), true).toString(CharsetUtil.US_ASCII) +
                 "\n-----END PRIVATE KEY-----\n";
 
-        File keyFile = File.createTempFile("keyutil_" + fqdn + '_', ".key");
+        File keyFile = DetectionUtil.createTempFile("keyutil_" + fqdn + '_', ".key", null);
         keyFile.deleteOnExit();
 
         OutputStream keyOut = new FileOutputStream(keyFile);
@@ -172,7 +173,7 @@ public final class SelfSignedCertificate {
                 Base64.encode(ChannelBuffers.wrappedBuffer(cert.getEncoded()), true).toString(CharsetUtil.US_ASCII) +
                 "\n-----END CERTIFICATE-----\n";
 
-        File certFile = File.createTempFile("keyutil_" + fqdn + '_', ".crt");
+        File certFile = DetectionUtil.createTempFile("keyutil_" + fqdn + '_', ".crt", null);
         certFile.deleteOnExit();
 
         OutputStream certOut = new FileOutputStream(certFile);

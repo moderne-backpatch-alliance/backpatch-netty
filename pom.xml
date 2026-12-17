@@ -412,6 +412,12 @@
 
             <!-- SSLSession implelementation -->
             <ignore>javax.net.ssl.SSLEngine</ignore>
+
+            <!-- Temporary files, guarded by a Java version check -->
+            <ignore>java.nio.file.Files</ignore>
+            <ignore>java.nio.file.Path</ignore>
+            <ignore>java.nio.file.Paths</ignore>
+            <ignore>java.nio.file.attribute.FileAttribute</ignore>
           </ignores>
         </configuration>
         <executions>

@@ -15,6 +15,11 @@
  */
 package org.jboss.netty.util.internal;
 
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.AccessController;
 import java.security.PrivilegedActionException;
 import java.security.PrivilegedExceptionAction;
@@ -57,6 +62,29 @@ public final class DetectionUtil {
 
     public static int javaVersion() {
         return JAVA_VERSION;
+    }
+
+    public static File createTempFile(String prefix, String suffix, File directory) throws IOException {
+        if (javaVersion() >= 7) {
+            if (directory == null) {
+                return Files.createTempFile(prefix, suffix).toFile();
+            }
+            return Files.createTempFile(Paths.get(directory.getPath()), prefix, suffix).toFile();
+        }
+        if (directory == null) {
+            return File.createTempFile(prefix, suffix);
+        }
+        File file = File.createTempFile(prefix, suffix, directory);
+        // Try to adjust the perms, if this fails there is not much else we can do...
+        // File.setReadable(boolean, boolean) is Java 6 API, absent on Java 5.
+        try {
+            Method setReadable = File.class.getMethod("setReadable", boolean.class, boolean.class);
+            setReadable.invoke(file, false, false);
+            setReadable.invoke(file, true, true);
+        } catch (Exception ignored) {
+            // Java 5
+        }
+        return file;
     }
 
     private static boolean hasUnsafe(ClassLoader loader) {

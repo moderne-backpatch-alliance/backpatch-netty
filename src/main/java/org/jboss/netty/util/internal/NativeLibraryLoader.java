@@ -184,7 +184,7 @@ public final class NativeLibraryLoader {
         File tmpFile = null;
         boolean loaded = false;
         try {
-            tmpFile = File.createTempFile(prefix, suffix, WORKDIR);
+            tmpFile = DetectionUtil.createTempFile(prefix, suffix, WORKDIR);
             in = url.openStream();
             out = new FileOutputStream(tmpFile);
 
