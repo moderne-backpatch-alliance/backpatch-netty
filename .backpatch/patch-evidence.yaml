@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 3.10.6.Final-backpatch-00001
+release: 3.10.6.Final-backpatch-00002
 baseline: v3.10.6.Final+backpatch.baseline
 fixes:
   - cve: CVE-2019-16869
@@ -10,12 +10,20 @@ fixes:
     basis: adapted
     artifacts:
       - io.netty:netty
-    note: New in this release; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00001 (backpatch-netty@2910a40).
+    note: Carried from 3.10.6.Final-backpatch-00001; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00001 (backpatch-netty@2910a40).
+  - cve: CVE-2019-20444
+    upstream_fix_url: https://github.com/netty/netty/commit/a7c18d44b46e02dadfe3da225a06e5091f5f328e
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2019-20444
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-netty/commit/307c42a
+    basis: adapted
+    artifacts:
+      - io.netty:netty
+    note: New in this release; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00002 (backpatch-netty@307c42a).
 tests:
-  commit: 2910a40150bcdd67782f08f41a47aa0dade450eb
+  commit: 307c42a1b1206934e3ee775f5028772cce13e42f
   command: mvn -B -T1  -Dmaven.test.failure.ignore=true clean test
   runtime: OpenJDK 1.7.0_352 (Zulu), Apache Maven 3.8.6
-  report: netty-3.10.6.Final-backpatch-00001-tests.zip
-  report_sha256: deb82b1904a3308e34545b029ba15d503c9a4d045784e4b9ef1808cf8e676288
+  report: netty-3.10.6.Final-backpatch-00002-tests.zip
+  report_sha256: 99efa867c91513c982d0a6ffafbb207614e571922af4db45ad8553bdd42da039
   result: pass
-  note: 1807 tests at the patch commit, 4 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 7u352 (Central's 3.10.6.Final jar names Build-Jdk 1.7.0_67, class version 49).
+  note: 1808 tests at the patch commit, 4 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 7u352 (Central's 3.10.6.Final jar names Build-Jdk 1.7.0_67, class version 49).
