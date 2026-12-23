@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 3.10.6.Final-backpatch-00004
+release: 3.10.6.Final-backpatch-00005
 baseline: v3.10.6.Final+backpatch.baseline
 fixes:
   - cve: CVE-2019-16869
@@ -34,12 +34,20 @@ fixes:
     basis: adapted
     artifacts:
       - io.netty:netty
-    note: New in this release; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00004 (backpatch-netty@9b66226).
+    note: Carried from 3.10.6.Final-backpatch-00004; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00004 (backpatch-netty@9b66226).
+  - cve: CVE-2021-43797
+    upstream_fix_url: https://github.com/netty/netty/commit/07aa6b5938a8b6ed7a6586e066400e2643897323
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2021-43797
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-netty/commit/19f2d82
+    basis: adapted
+    artifacts:
+      - io.netty:netty
+    note: New in this release; ported onto 3.10.6.Final; fixed at 3.10.6.Final-backpatch-00005 (backpatch-netty@19f2d82).
 tests:
-  commit: 9b6622611e2c1eabc65990799f7b1692640ccc91
+  commit: 19f2d82793a6721a731582a60eff3be4ca680c74
   command: mvn -B -T1  -Dmaven.test.failure.ignore=true clean test
   runtime: OpenJDK 1.7.0_352 (Zulu), Apache Maven 3.8.6
-  report: netty-3.10.6.Final-backpatch-00004-tests.zip
-  report_sha256: d0f9811e854016bbe7efcad5111af3777ba35c3da34f2c23b9cc6854be4233ef
+  report: netty-3.10.6.Final-backpatch-00005-tests.zip
+  report_sha256: ee4918010e4549fb092c5ca4cf48bcd877a0c606e8e68a27f08c1fa6b6a42d81
   result: pass
-  note: 1815 tests at the patch commit, 4 of them skipped by the suite, 0 failed, 0 errors. Built and tested on Zulu 7u352 (Central's 3.10.6.Final jar names Build-Jdk 1.7.0_67, class version 49).
+  note: 1835 tests at the patch commit, 4 of them skipped by the suite, 0 failed, 0 errors. 19 of 31 of CVE-2021-43797's tests fail without the fix and pass with it (HttpRequestDecoderTest#testHeaderNameEndsWithControlChar1c, HttpRequestDecoderTest#testHeaderNameEndsWithControlChar1d, HttpRequestDecoderTest#testHeaderNameEndsWithControlChar1e, ...). Built and tested on Zulu 7u352 (Central's 3.10.6.Final jar names Build-Jdk 1.7.0_67, class version 49).
