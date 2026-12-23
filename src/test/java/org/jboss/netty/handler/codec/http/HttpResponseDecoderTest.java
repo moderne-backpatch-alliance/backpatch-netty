@@ -16,7 +16,9 @@
 
 package org.jboss.netty.handler.codec.http;
 
+import org.jboss.netty.buffer.ChannelBuffer;
 import org.jboss.netty.buffer.ChannelBuffers;
+import org.jboss.netty.handler.codec.embedder.CodecEmbedderException;
 import org.jboss.netty.handler.codec.embedder.DecoderEmbedder;
 import org.jboss.netty.util.CharsetUtil;
 import org.junit.Test;
@@ -104,5 +106,85 @@ public class HttpResponseDecoderTest {
         HttpResponse response = (HttpResponse) channel.poll();
         assertEquals(HttpHeaders.Values.CHUNKED, response.headers().get(HttpHeaders.Names.TRANSFER_ENCODING));
         assertEquals("netty.io", response.headers().get(HttpHeaders.Names.HOST));
+    }
+
+    @Test
+    public void testHeaderNameStartsWithControlChar1c() {
+        testHeaderNameStartsWithControlChar(0x1c);
+    }
+
+    @Test
+    public void testHeaderNameStartsWithControlChar1d() {
+        testHeaderNameStartsWithControlChar(0x1d);
+    }
+
+    @Test
+    public void testHeaderNameStartsWithControlChar1e() {
+        testHeaderNameStartsWithControlChar(0x1e);
+    }
+
+    @Test
+    public void testHeaderNameStartsWithControlChar1f() {
+        testHeaderNameStartsWithControlChar(0x1f);
+    }
+
+    @Test
+    public void testHeaderNameStartsWithControlChar0c() {
+        testHeaderNameStartsWithControlChar(0x0c);
+    }
+
+    private void testHeaderNameStartsWithControlChar(int controlChar) {
+        ChannelBuffer responseBuffer = ChannelBuffers.dynamicBuffer();
+        responseBuffer.writeBytes(ChannelBuffers.copiedBuffer("HTTP/1.1 200 OK\r\n" +
+                "Host: netty.io\r\n", CharsetUtil.US_ASCII));
+        responseBuffer.writeByte(controlChar);
+        responseBuffer.writeBytes(ChannelBuffers.copiedBuffer("Transfer-Encoding: chunked\r\n\r\n",
+                CharsetUtil.US_ASCII));
+        testInvalidHeaders0(responseBuffer);
+    }
+
+    @Test
+    public void testHeaderNameEndsWithControlChar1c() {
+        testHeaderNameEndsWithControlChar(0x1c);
+    }
+
+    @Test
+    public void testHeaderNameEndsWithControlChar1d() {
+        testHeaderNameEndsWithControlChar(0x1d);
+    }
+
+    @Test
+    public void testHeaderNameEndsWithControlChar1e() {
+        testHeaderNameEndsWithControlChar(0x1e);
+    }
+
+    @Test
+    public void testHeaderNameEndsWithControlChar1f() {
+        testHeaderNameEndsWithControlChar(0x1f);
+    }
+
+    @Test
+    public void testHeaderNameEndsWithControlChar0c() {
+        testHeaderNameEndsWithControlChar(0x0c);
+    }
+
+    private void testHeaderNameEndsWithControlChar(int controlChar) {
+        ChannelBuffer responseBuffer = ChannelBuffers.dynamicBuffer();
+        responseBuffer.writeBytes(ChannelBuffers.copiedBuffer("HTTP/1.1 200 OK\r\n" +
+                "Host: netty.io\r\n", CharsetUtil.US_ASCII));
+        responseBuffer.writeBytes(ChannelBuffers.copiedBuffer("Transfer-Encoding", CharsetUtil.US_ASCII));
+        responseBuffer.writeByte(controlChar);
+        responseBuffer.writeBytes(ChannelBuffers.copiedBuffer(": chunked\r\n\r\n", CharsetUtil.US_ASCII));
+        testInvalidHeaders0(responseBuffer);
+    }
+
+    private static void testInvalidHeaders0(ChannelBuffer responseBuffer) {
+        DecoderEmbedder<Object> channel = new DecoderEmbedder<Object>(new HttpResponseDecoder());
+        try {
+            channel.offer(responseBuffer);
+            fail(CodecEmbedderException.class.getSimpleName() + " must be raised.");
+        } catch (CodecEmbedderException e) {
+            assertTrue(e.getCause() instanceof IllegalArgumentException);
+        }
     }
 }

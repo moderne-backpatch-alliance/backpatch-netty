@@ -747,7 +747,7 @@ public abstract class HttpMessageDecoder extends ReplayingDecoder<State> {
         int valueStart;
         int valueEnd;
 
-        nameStart = findNonWhitespace(sb, 0);
+        nameStart = findNonWhitespace(sb, 0, true);
         for (nameEnd = nameStart; nameEnd < length; nameEnd ++) {
             char ch = sb.charAt(nameEnd);
             // https://tools.ietf.org/html/rfc7230#section-3.2.4
@@ -764,7 +764,7 @@ public abstract class HttpMessageDecoder extends ReplayingDecoder<State> {
                     // is done in the DefaultHttpHeaders implementation.
                     //
                     // In the case of decoding a response we will "skip" the whitespace.
-                    (!isDecodingRequest() && Character.isWhitespace(ch))) {
+                    (!isDecodingRequest() && isOWS(ch))) {
                 break;
             }
         }
@@ -797,13 +797,26 @@ public abstract class HttpMessageDecoder extends ReplayingDecoder<State> {
     }
 
     private static int findNonWhitespace(String sb, int offset) {
+        return findNonWhitespace(sb, offset, false);
+    }
+
+    private static int findNonWhitespace(String sb, int offset, boolean validateOWS) {
         int result;
         for (result = offset; result < sb.length(); result ++) {
-            if (!Character.isWhitespace(sb.charAt(result))) {
+            char c = sb.charAt(result);
+            if (!Character.isWhitespace(c)) {
                 break;
+            } else if (validateOWS && !isOWS(c)) {
+                // Only OWS is supported for whitespace
+                throw new IllegalArgumentException("Invalid separator, only a single space or horizontal tab allowed," +
+                        " but received a '" + c + "' (0x" + Integer.toHexString(c) + ")");
             }
         }
         return result;
+    }
+
+    private static boolean isOWS(char ch) {
+        return ch == ' ' || ch == (char) 0x09;
     }
 
     private static int findWhitespace(String sb, int offset) {
